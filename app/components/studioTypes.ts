@@ -16,12 +16,12 @@ export type ArrangementSection = {
 };
 
 export const sections: ArrangementSection[] = [
-  { name: "Intro", start: 0, end: 12, color: "var(--oxide-light)" },
-  { name: "Foundation", start: 12, end: 34, color: "var(--copper)" },
-  { name: "Vocal", start: 34, end: 51, color: "var(--amber)" },
-  { name: "Break", start: 51, end: 66, color: "var(--bone-dim)" },
+  { name: "Intro", start: 0, end: 12, color: "var(--muted)" },
+  { name: "Foundation", start: 12, end: 34, color: "var(--accent)" },
+  { name: "Vocal", start: 34, end: 51, color: "var(--violet)" },
+  { name: "Break", start: 51, end: 66, color: "var(--ink-dim)" },
   { name: "Peak", start: 66, end: 89, color: "var(--signal)" },
-  { name: "Outro", start: 89, end: 100, color: "var(--oxide-light)" },
+  { name: "Outro", start: 89, end: 100, color: "var(--muted)" },
 ];
 
 export const waveform: number[] = Array.from({ length: 96 }, (_, index) => {

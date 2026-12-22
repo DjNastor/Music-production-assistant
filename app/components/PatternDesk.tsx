@@ -49,7 +49,7 @@ type GrooveAnalysis = {
 };
 
 const CHANNEL_NAMES = ["Foundation kick", "Shaker pocket", "Log drum", "Vocal air"];
-const CHANNEL_COLORS = ["#f2a65a", "#70bbce", "#c79af1", "#8fd3a9"];
+const CHANNEL_COLORS = ["#ff5c26", "#41f295", "#b366ff", "#e6ebed"];
 const CHANNEL_ROLES = ["Anchor", "Motion", "Answer", "Texture"];
 const DEVICES = ["Kong", "Dr. Octo Rex", "Mimic", "Grain"];
 const ARRANGEMENT: PatternSlot[] = [0, 0, 1, 0, 1, 1, 0, 1];

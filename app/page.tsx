@@ -9,7 +9,6 @@ import {
   BookOpenText,
   Bot,
   Check,
-  ChevronDown,
   ChevronRight,
   CircleGauge,
   Clock3,
@@ -250,33 +249,44 @@ function NastorMark() {
   return <Image className="brand-icon" src="/brand/nastor-waveform-mark.svg" width={40} height={40} alt="Nastor Studio" priority />;
 }
 
-const Sidebar = memo(function Sidebar({ active, onChange, onShortcut, onProfile, mobile = false, onClose }: { active: string; onChange: (label: string) => void; onShortcut: () => void; onProfile: () => void; mobile?: boolean; onClose?: () => void }) {
+const Sidebar = memo(function Sidebar({ active, project, onChange, onShortcut, onProfile, mobile = false, onClose }: { active: string; project: ProjectContext; onChange: (label: string) => void; onShortcut: () => void; onProfile: () => void; mobile?: boolean; onClose?: () => void }) {
   const renderItem = ({ label, icon: Icon }: { label: string; icon: IconType }) => (
     <button className={`nav-item ${active === label ? "active" : ""}`} onClick={() => { onChange(label); onClose?.(); }} aria-current={active === label ? "page" : undefined} key={label}>
-      <Icon size={17} strokeWidth={1.7} />
+      <Icon size={15} strokeWidth={1.8} />
       <span>{label}</span>
-      {label === "AI Assistant" && <span className="nav-signal" />}
+      {label === "Studio" && <span className="nav-badge">DAW</span>}
     </button>
   );
 
   return (
     <aside className={`sidebar ${mobile ? "sidebar-mobile" : ""}`} aria-label="Studio navigation">
-      <div className="brand-row">
-        <Image className="brand-lockup" src="/brand/nastor-studio-logo.svg" width={166} height={40} alt="Nastor Music Production Assistant Studio" priority />
-        <NastorMark />
-        {mobile && <button className="icon-button close-drawer" aria-label="Close navigation" onClick={onClose}><X size={19} /></button>}
+      {mobile && (
+        <div className="sidebar-mobile-head">
+          <div className="brand-header">
+            <span className="brand-diamond" aria-hidden="true" />
+            <span className="brand-title">Nastor AI Studio</span>
+          </div>
+          <button className="icon-button" aria-label="Close navigation" onClick={onClose}><X size={18} /></button>
+        </div>
+      )}
+      <div className="nav-group">
+        <p className="nav-label">Command Workspace</p>
+        <nav className="nav-group" aria-label="Primary">{primaryNav.map(renderItem)}</nav>
       </div>
-      <div className="rail-status"><span><i /> Room online</span><small>TAHOE · ZA</small></div>
-      <nav className="nav-block" aria-label="Primary">{primaryNav.map(renderItem)}</nav>
-      <div className="nav-divider" />
-      <p className="nav-label">Production</p>
-      <nav className="nav-block" aria-label="Production tools">{creationNav.map(renderItem)}</nav>
+      <div className="nav-group">
+        <p className="nav-label">Production</p>
+        <nav className="nav-group" aria-label="Production tools">{creationNav.map(renderItem)}</nav>
+      </div>
       <div className="sidebar-spacer" />
-      <button className="shortcut-note" onClick={onShortcut}><Keyboard size={16} /><span>Shortcuts</span><kbd>?</kbd></button>
+      <div className="sidebar-metric">
+        <span>Active Session</span>
+        <strong>{project.bpm} BPM · {project.musicalKey}</strong>
+      </div>
+      <button className="shortcut-note" onClick={onShortcut}><Keyboard size={14} /><span>Shortcuts</span><kbd>?</kbd></button>
       <button className="profile-button" aria-label="Open profile settings" onClick={onProfile}>
-        <Image className="avatar" src="/brand/dj-nastor-avatar.jpg" width={40} height={40} alt="Illustrated portrait of DJ Nastor" />
+        <Image className="avatar" src="/brand/dj-nastor-avatar.jpg" width={34} height={34} alt="Illustrated portrait of DJ Nastor" />
         <span className="profile-copy"><strong>DJ Nastor</strong><small>Producer · engineer</small></span>
-        <Settings2 size={16} />
+        <Settings2 size={14} />
       </button>
     </aside>
   );
@@ -403,35 +413,28 @@ const ProductionBrain = memo(function ProductionBrain({ onAsk, onExport }: { onA
 });
 
 const SimpleHome = memo(function SimpleHome({ project, activeNav, onUpload, onReference, onCopilot, onExport }: { project: ProjectContext; activeNav: string; onUpload: () => void; onReference: () => void; onCopilot: () => void; onExport: () => void }) {
-  const focusCards = [
-    { title: "Upload source", copy: "Start with an MP3, WAV, FLP package, stems or remix reference.", action: onUpload, icon: Upload },
-    { title: "Reference music", copy: "Compare the track with your local library, Traxsource, Beatport and Splice ideas.", action: onReference, icon: Headphones },
-    { title: "Ask Copilot", copy: "Get the next production decision without opening every tool.", action: onCopilot, icon: Sparkles },
-  ];
   return (
-    <section className="simple-home" aria-labelledby="simple-home-title">
-      <div className="simple-hero">
-        <span className="section-kicker">{activeNav === "Home" ? "Start here" : activeNav}</span>
-        <h1 id="simple-home-title">One clear next move.</h1>
-        <p>Keep the studio focused: upload the source, choose the mission, get producer decisions, then export the right versions.</p>
-        <div className="simple-actions">
-          <button onClick={onUpload}><Upload size={17} /> Start project</button>
-          <button onClick={onCopilot}><Sparkles size={17} /> Ask Copilot</button>
+    <section className="hero-card" aria-labelledby="simple-home-title">
+      <div>
+        <span className="section-kicker">{activeNav === "Home" ? "Project Briefing · Active Master" : activeNav}</span>
+        <h1 id="simple-home-title">One Clear Next Move.</h1>
+        <p>Keep the studio focused: upload the source audio or FLP archive, shape rhythm and arrangement in the console below, then prepare export packs.</p>
+        <div className="hero-actions">
+          <button className="primary-action" onClick={onUpload}><Upload size={15} /> Upload Stems &amp; Source</button>
+          <button className="cancel-button" onClick={onReference}><Headphones size={15} /> Reference Plan</button>
+          <button className="cancel-button" onClick={onCopilot}><Sparkles size={15} /> Ask Copilot</button>
         </div>
       </div>
-      <aside className="simple-project" aria-label="Current project">
-        <span>Current project</span>
+      <aside className="hero-project" aria-label="Current project">
+        <span className="hero-project-label">Current Session</span>
         <strong>{project.title}</strong>
         <dl>
           <div><dt>BPM</dt><dd>{project.bpm}</dd></div>
           <div><dt>Key</dt><dd>{project.musicalKey}</dd></div>
-          <div><dt>Goal</dt><dd>Release pack</dd></div>
+          <div><dt>Length</dt><dd>{project.duration}</dd></div>
         </dl>
-        <button onClick={onExport}>Open export options <ChevronRight size={15} /></button>
+        <button onClick={onExport}><span>Open Export Options</span><ChevronRight size={14} /></button>
       </aside>
-      <div className="simple-card-grid">
-        {focusCards.map(({ title, copy, action, icon: Icon }) => <button key={title} onClick={action} className="simple-card"><Icon size={19} /><span><strong>{title}</strong><small>{copy}</small></span><ChevronRight size={16} /></button>)}
-      </div>
     </section>
   );
 });
@@ -446,8 +449,8 @@ const Copilot = memo(function Copilot({ project, messages, value, setValue, onSu
   return (
     <aside className={`copilot ${mobile ? "copilot-mobile" : ""}`} aria-label="Nastor Copilot">
       <header className="copilot-header">
-        <div className="copilot-identity"><Image src="/brand/nastor-copilot-mark.svg" width={38} height={38} alt="Nastor Copilot" /><div><strong>Nastor Copilot</strong><span><i /> Context: {project.title}</span></div></div>
-        {mobile ? <button className="icon-button" aria-label="Close Copilot" onClick={onClose}><X size={19} /></button> : <button className="icon-button" aria-label="Copilot options" onClick={onOptions}><MoreHorizontal size={19} /></button>}
+        <div className="copilot-identity"><Image src="/brand/nastor-copilot-mark.svg" width={34} height={34} alt="Nastor Copilot" /><div><strong>Nastor Copilot</strong><span>Context: {project.title}</span></div></div>
+        {mobile ? <button className="icon-button" aria-label="Close Copilot" onClick={onClose}><X size={18} /></button> : <button className="icon-button" aria-label="Copilot options" onClick={onOptions}><MoreHorizontal size={18} /></button>}
       </header>
       <div className="copilot-context"><span>{project.genre.toUpperCase()}</span><span>{project.analysisAvailable ? "ARRANGEMENT" : "CATALOG"}</span><span>{project.musicalKey.toUpperCase()}</span></div>
       <div className="context-strip"><span>READY</span><p>Finish, remix, stemz, export.</p></div>
@@ -457,11 +460,11 @@ const Copilot = memo(function Copilot({ project, messages, value, setValue, onSu
       <div className="suggestion-row" aria-label="Suggested prompts">{["Finish this MP3", "Remix version", "Make stemz", "Radio edit"].map((text) => <button key={text} onClick={() => onSuggestion(text)}>{text}</button>)}</div>
       <form className="composer" onSubmit={onSubmit}>
         <label className="sr-only" htmlFor={mobile ? "mobile-copilot-input" : "copilot-input"}>Message Nastor Copilot</label>
-        <textarea id={mobile ? "mobile-copilot-input" : "copilot-input"} rows={3} placeholder={`Ask about ${project.title}…`} value={value} onChange={(event) => setValue(event.target.value)} onKeyDown={handleComposerKeyDown} />
+        <textarea id={mobile ? "mobile-copilot-input" : "copilot-input"} rows={3} placeholder={`Message Copilot about ${project.title}…`} value={value} onChange={(event) => setValue(event.target.value)} onKeyDown={handleComposerKeyDown} />
         <input ref={fileRef} className="sr-only" type="file" accept="audio/*,.flp,.fst,.zip,.als,.logicx,.mid,.midi" onChange={onAttach} />
-        <div><button type="button" className="attach-button" aria-label="Attach project context" onClick={() => fileRef.current?.click()}><Plus size={18} /></button><span title={attachedFile || undefined}>{attachedFile || "Attach local context"}</span><button type="submit" className="send-button" disabled={!value.trim()} aria-label="Send message"><Send size={17} /></button></div>
+        <div><button type="button" className="attach-button" aria-label="Attach project context" onClick={() => fileRef.current?.click()}><Plus size={16} /></button><span title={attachedFile || undefined}>{attachedFile || "Attach local context"}</span><button type="submit" className="send-button" disabled={!value.trim()} aria-label="Dispatch command"><Send size={13} /> Dispatch</button></div>
       </form>
-      <p className="copilot-disclaimer">Prototype UI: real audio rendering, FLP editing, stem separation and remix generation require the backend services mapped below.</p>
+      <p className="copilot-disclaimer">Prototype UI: real audio rendering, FLP editing, and stem separation require backend services.</p>
     </aside>
   );
 });
@@ -664,50 +667,56 @@ export default function StudioPage() {
 
   return (
     <main className="app-shell">
-      <Sidebar active={activeNav} onChange={navigateTo} onShortcut={openShortcuts} onProfile={notifyLocalProfile} />
-      <section className="workspace">
-        <header className="topbar">
-          <div className="topbar-left"><button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={21} /></button><div className="breadcrumbs"><span>CONTROL ROOM</span><ChevronRight size={14} /><strong>{activeProject}</strong><span className="autosave"><i /> Saved locally</span></div></div>
-          <div className="topbar-actions">
-            <button className="command-trigger" onClick={() => { setCommandIndex(0); setCommandOpen(true); }}><Search size={16} /><span>Search tools</span><kbd>Ctrl K</kbd></button>
-            <button className="icon-button share-button" aria-label="Copy project link" onClick={shareProject}><Share2 size={18} /></button>
-            <button className="invite-button" onClick={() => setInviteOpen(true)}><Plus size={16} /> Invite{collaboratorCount ? ` · ${collaboratorCount}` : ""}</button>
-            <button className="export-button" onClick={openExport}><Download size={16} /> Export<ChevronDown size={15} /></button>
+      <header className="topbar">
+        <div className="topbar-left">
+          <button className="icon-button mobile-menu" aria-label="Open navigation" onClick={() => setMobileNav(true)}><Menu size={20} /></button>
+          <div className="brand-header">
+            <span className="brand-diamond" aria-hidden="true" />
+            <span className="brand-title">Nastor AI Studio</span>
           </div>
-        </header>
+          <div className="topbar-session"><span>Session:</span><strong>{activeProject}</strong></div>
+        </div>
+        <div className="topbar-actions">
+          <button className="command-trigger" onClick={() => { setCommandIndex(0); setCommandOpen(true); }}><Search size={14} /><span>Search</span><kbd>Ctrl+K</kbd></button>
+          <button className="icon-button share-button" aria-label="Copy project link" onClick={shareProject}><Share2 size={16} /></button>
+          <button className="invite-button" onClick={() => setInviteOpen(true)}><Plus size={14} /> Invite{collaboratorCount ? ` · ${collaboratorCount}` : ""}</button>
+          <button className="export-button" onClick={openExport}><Download size={14} /> Export Mix</button>
+        </div>
+      </header>
 
+      <Sidebar active={activeNav} project={project} onChange={navigateTo} onShortcut={openShortcuts} onProfile={notifyLocalProfile} />
+
+      <section className="workspace">
         <div className="canvas-scroll">
           <div className="canvas-inner">
             <SimpleHome project={project} activeNav={activeNav} onUpload={handleUploadAction} onReference={handleReferenceAction} onCopilot={handleCopilotAction} onExport={openExport} />
 
-            <section className="queue simple-queue panel-shell" aria-labelledby="queue-title">
-              <div className="section-heading compact"><div><span className="section-kicker">Queue</span><h2 id="queue-title">Recent jobs</h2></div><button className={`filter-button ${hideCompleted ? "active" : ""}`} aria-label={hideCompleted ? "Show completed tasks" : "Hide completed tasks"} aria-pressed={hideCompleted} onClick={() => setHideCompleted((value) => !value)}>{hideCompleted ? "ALL" : "ACTIVE"}</button></div>
-              <div className="queue-list">{visibleQueue.slice(0, 3).map((task) => { const QueueIcon = task.status === "processing" ? Activity : task.status === "complete" ? Check : Clock3; const label = task.status === "processing" ? "Live" : task.status === "complete" ? "Done" : "Wait"; return <div className="queue-row" key={task.id}><span className={`queue-icon ${task.status}`}><QueueIcon size={16} /></span><span className="queue-copy"><strong>{task.title}</strong><small>{task.detail}</small></span><span className={`status-tag ${task.status}`}>{label}</span></div>; })}{!visibleQueue.length && <div className="queue-empty"><Check size={20} /><span>No active tasks.</span></div>}</div>
+            <RecordConsole project={project} spaceBlockedRef={spaceBlockedRef} onSectionOptions={handleSectionOptions} onReturn={returnToFindAWay} />
+
+            <PatternDesk onAsk={handleAsk} />
+
+            <section className="queue panel-shell" aria-labelledby="queue-title">
+              <div className="section-heading"><div><span className="section-kicker">Execution Queue</span><h2 id="queue-title">Recent Jobs</h2></div><button className={`filter-button ${hideCompleted ? "active" : ""}`} aria-label={hideCompleted ? "Show completed tasks" : "Hide completed tasks"} aria-pressed={hideCompleted} onClick={() => setHideCompleted((value) => !value)}>{hideCompleted ? "ALL" : "ACTIVE"}</button></div>
+              <div className="queue-list">{visibleQueue.slice(0, 4).map((task) => { const QueueIcon = task.status === "processing" ? Activity : task.status === "complete" ? Check : Clock3; const label = task.status === "processing" ? "Active" : task.status === "complete" ? "Done" : "Queued"; return <div className="queue-row" key={task.id}><span className={`queue-icon ${task.status}`}><QueueIcon size={15} /></span><span className="queue-copy"><strong>{task.title}</strong><small>{task.detail}</small></span><span className={`status-tag ${task.status}`}>{label}</span></div>; })}{!visibleQueue.length && <div className="queue-empty"><Check size={18} /><span>No active tasks.</span></div>}</div>
             </section>
 
-            <details className="studio-tools">
-              <summary>Show studio tools</summary>
-              <RecordConsole project={project} spaceBlockedRef={spaceBlockedRef} onSectionOptions={handleSectionOptions} onReturn={returnToFindAWay} />
-              <FLStudioHandoff onAsk={handleFLHandoffAsk} />
-              <PatternDesk onAsk={handleAsk} />
-            </details>
+            <FLStudioHandoff onAsk={handleFLHandoffAsk} />
 
             <details className="deep-mode">
-              <summary>Deep mode</summary>
+              <summary>Deep Mode · Backend Roadmap &amp; Tickets</summary>
               <ProductionBrain onAsk={handleAsk} onExport={openExport} />
               <UploadReleaseFlow onAsk={handleAsk} onExport={openExport} />
               <BackendPlan onAsk={handleAsk} />
               <BuildTickets onAsk={handleAsk} />
             </details>
-
           </div>
         </div>
       </section>
 
       <Copilot project={project} messages={messages} value={input} setValue={setInput} onSubmit={sendMessage} onSuggestion={setInput} onOptions={notifyCopilotOptions} onAttach={attachProjectFile} attachedFile={attachedFile} />
-      <button className="mobile-copilot-trigger" aria-label="Open Nastor Copilot" onClick={() => setMobileCopilot(true)}><Sparkles size={18} /><span>Copilot</span><i /></button>
+      <button className="mobile-copilot-trigger" aria-label="Open Nastor Copilot" onClick={() => setMobileCopilot(true)}><Sparkles size={16} /><span>Copilot</span></button>
 
-      {mobileNav && <div className="overlay mobile-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileNav(false); }}><Sidebar active={activeNav} onChange={navigateTo} onShortcut={openShortcutsFromMobile} onProfile={notifyLocalProfile} mobile onClose={closeMobileNav} /></div>}
+      {mobileNav && <div className="overlay mobile-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileNav(false); }}><Sidebar active={activeNav} project={project} onChange={navigateTo} onShortcut={openShortcutsFromMobile} onProfile={notifyLocalProfile} mobile onClose={closeMobileNav} /></div>}
       {mobileCopilot && <div className="overlay mobile-overlay copilot-overlay" onMouseDown={(event) => { if (event.target === event.currentTarget) setMobileCopilot(false); }}><Copilot project={project} messages={messages} value={input} setValue={setInput} onSubmit={sendMessage} onSuggestion={setInput} onOptions={notifyCopilotOptions} onAttach={attachProjectFile} attachedFile={attachedFile} mobile onClose={closeMobileCopilot} /></div>}
 
       {commandOpen && <div className="overlay dialog-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setCommandOpen(false); }}><section className="command-dialog" role="dialog" aria-modal="true" aria-labelledby="command-title"><h2 id="command-title" className="sr-only">Command palette</h2><div className="command-input"><Search size={19} /><label className="sr-only" htmlFor="command-search">Search commands</label><input id="command-search" autoFocus placeholder="Jump to a studio tool…" value={commandQuery} onChange={(event) => { setCommandQuery(event.target.value); setCommandIndex(0); }} onKeyDown={handleCommandKeyDown} aria-activedescendant={commandItems[commandIndex] ? `command-${commandItems[commandIndex].label.replaceAll(" ", "-")}` : undefined} /><kbd>ESC</kbd></div><div className="command-results"><span className="command-group-label">Studio tools</span>{commandItems.map(({ label, icon: Icon }, index) => <button id={`command-${label.replaceAll(" ", "-")}`} key={label} className={commandIndex === index ? "active" : ""} onMouseEnter={() => setCommandIndex(index)} onClick={() => chooseCommand(label)}><Icon size={18} /><span>{label}</span><small>Open workspace</small><ChevronRight size={15} /></button>)}{!commandItems.length && <p className="empty-command">No matching studio command.</p>}</div><footer><span><Command size={14} />K to open</span><span>↑↓ to navigate</span><span>Enter to select</span></footer></section></div>}
